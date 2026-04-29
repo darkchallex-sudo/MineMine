@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mine Mine</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" tabindex="0" aria-label="Mine Mine voxel sandbox"></canvas>
+
+      <section class="main-menu" id="mainMenu" aria-label="Main menu">
+        <div class="menu-card menu-card-dark">
+          <h1>Mine Mine</h1>
+          <label class="field">
+            <span>World name</span>
+            <input id="worldNameInput" type="text" maxlength="32" placeholder="ShoutOutMaybeZero">
+          </label>
+          <label class="check-row">
+            <input id="commandsToggle" type="checkbox">
+            <span>Enable commands for this world</span>
+          </label>
+          <button id="playButton" type="button">Play</button>
+          <button id="multiplayerButton" type="button">Multiplayer</button>
+          <button id="skinButton" type="button">Skin</button>
+          <button id="settingsButton" type="button">Settings</button>
+          <button id="statsButton" type="button">Stats</button>
+        </div>
+      </section>
+
+      <section class="main-menu hidden" id="pauseMenu" aria-label="Pause menu">
+        <div class="menu-card menu-card-dark">
+          <h1>Paused</h1>
+          <button id="resumeButton" type="button">Resume</button>
+          <button id="pauseSettingsButton" type="button">Settings</button>
+          <button id="pauseSkinButton" type="button">Skin</button>
+          <button id="pauseStatsButton" type="button">Stats</button>
+          <button id="quitButton" type="button">Leave Game</button>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="settingsPanel" aria-label="Settings">
+        <div class="panel-head">
+          <strong>Settings</strong>
+          <button class="small-button" data-close="settingsPanel" type="button">Close</button>
+        </div>
+        <label class="field"><span>Sensitivity</span><input id="sensitivityInput" type="range" min="0.4" max="2.4" step="0.1" value="1"></label>
+        <label class="field"><span>Audio</span><input id="audioInput" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+        <label class="field"><span>Render distance</span><input id="renderInput" type="range" min="12" max="26" step="1" value="19"></label>
+        <label class="field"><span>UI opacity</span><input id="opacityInput" type="range" min="0.45" max="0.92" step="0.05" value="0.74"></label>
+        <label class="check-row"><input id="shadingToggle" type="checkbox" checked><span>Soft block shading</span></label>
+        <label class="check-row"><input id="particlesToggle" type="checkbox" checked><span>Ambient particles</span></label>
+      </section>
+
+      <section class="panel hidden" id="skinPanel" aria-label="Skin">
+        <div class="panel-head">
+          <strong>Skin</strong>
+          <button class="small-button" data-close="skinPanel" type="button">Close</button>
+        </div>
+        <div class="skin-grid">
+          <button class="skin-choice selected" type="button" data-skin="scout">Scout</button>
+          <button class="skin-choice" type="button" data-skin="ranger">Ranger</button>
+          <button class="skin-choice" type="button" data-skin="rift">Rift</button>
+        </div>
+      </section>
+
+      <section class="panel stats-panel hidden" id="statsPanel" aria-label="Stats">
+        <div class="panel-head">
+          <strong>Stats</strong>
+          <button class="small-button" data-close="statsPanel" type="button">Close</button>
+        </div>
+        <div id="statsContent"></div>
+      </section>
+
+      <section class="panel stats-panel hidden" id="achievementsPanel" aria-label="Achievements">
+        <div class="panel-head">
+          <strong>Achievements</strong>
+          <button class="small-button" data-close="achievementsPanel" type="button">Close</button>
+        </div>
+        <div id="achievementsContent"></div>
+      </section>
+
+      <section class="panel hidden" id="multiplayerPanel" aria-label="Multiplayer">
+        <div class="panel-head">
+          <strong>Invite Session</strong>
+          <button class="small-button" data-close="multiplayerPanel" type="button">Close</button>
+        </div>
+        <label class="field"><span>Invite code</span><input id="inviteCodeInput" type="text" readonly></label>
+        <label class="check-row"><input id="friendlyFireToggle" type="checkbox"><span>Friendly fire</span></label>
+        <label class="check-row"><input id="respawnToggle" type="checkbox" checked><span>Respawn on death</span></label>
+        <label class="check-row"><input id="guestBuildToggle" type="checkbox" checked><span>Guests can build</span></label>
+        <label class="check-row"><input id="shareInventoryToggle" type="checkbox"><span>Shared inventory</span></label>
+      </section>
+
+      <section class="hud hud-top" aria-label="Status">
+        <div>
+          <strong>Mine Mine</strong>
+          <span id="status">Generating world...</span>
+        </div>
+        <div class="meters">
+          <span id="health">Health 100</span>
+          <span id="armor">Armor 0</span>
+          <span id="hunger">Hunger 100</span>
+          <span id="time">Day 1</span>
+        </div>
+      </section>
+
+      <section class="hud hotbar" id="hotbar" aria-label="Block hotbar"></section>
+
+      <section class="hud toolbelt" id="toolbelt" aria-label="Combat tools"></section>
+
+      <section class="hud seedbelt" id="seedbelt" aria-label="Farming seeds"></section>
+
+      <section class="hud offhand" id="offhand" aria-label="Offhand item"></section>
+
+      <aside class="hud inventory" aria-label="Inventory">
+        <strong>Pack</strong>
+        <div id="inventory"></div>
+      </aside>
+
+      <section class="hud command-bar hidden" id="commandBar" aria-label="Command input">
+        <input id="commandInput" type="text" placeholder="/gamemode creative">
+      </section>
+
+      <section class="hud creative-panel hidden" id="creativePanel" aria-label="Creative inventory">
+        <div class="panel-head">
+          <strong>Creative Items</strong>
+          <button class="small-button" id="creativeClose" type="button">Close</button>
+        </div>
+        <input id="creativeSearch" type="text" placeholder="Search 2000 items">
+        <div id="creativeItems"></div>
+      </section>
+
+      <button class="hud icon-button" id="helpButton" type="button" aria-label="Show controls">?</button>
+
+      <div class="toast hidden" id="toast"></div>
+    </main>
+
+    <script src="src/game-data.js"></script>
+    <script src="src/main.js"></script>
+  </body>
+</html>
